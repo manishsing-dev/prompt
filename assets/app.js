@@ -304,14 +304,32 @@
   applyTheme(localStorage.getItem('pf-theme') || 'light');
 
   // Feature-detected popover fallback for older browsers
+  const mobileNavPop = document.getElementById('mobileNavPopover');
+  mobileNavPop?.querySelectorAll('a').forEach((link) => {
+    link.addEventListener('click', () => {
+      mobileNavPop.hidePopover?.();
+      mobileNavPop.classList.remove(':popover-open');
+    });
+  });
+
   if (!Object.hasOwn(HTMLElement.prototype, 'popover')) {
     const pop = document.getElementById('themePopover');
     const trig = document.getElementById('themeMenuTrigger');
+    const mTrig = document.getElementById('mobileMenuTrigger');
     trig?.addEventListener('click', (e) => {
       e.stopPropagation();
+      mobileNavPop?.classList.remove(':popover-open');
       pop?.classList.toggle(':popover-open');
     });
-    document.addEventListener('click', () => pop?.classList.remove(':popover-open'));
+    mTrig?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      pop?.classList.remove(':popover-open');
+      mobileNavPop?.classList.toggle(':popover-open');
+    });
+    document.addEventListener('click', () => {
+      pop?.classList.remove(':popover-open');
+      mobileNavPop?.classList.remove(':popover-open');
+    });
   }
 
   // ═══ ACCESSIBLE TABS ═══
@@ -365,7 +383,7 @@
   function updateCompareTray() {
     const n = state.compareIds.length;
     compareTray.hidden = n === 0;
-    document.getElementById('compareTrayText').textContent = `${n} model${n === 1 ? '' : 's'} selected (max 3)`;
+    document.getElementById('compareTrayText').textContent = `${n} selected (max 3)`;
     document.getElementById('openCompareBtn').disabled = n < 2;
   }
 
@@ -391,7 +409,7 @@
     ];
 
     document.getElementById('compareDialogBody').innerHTML = `
-      <div style="overflow-x:auto">
+      <div class="compare-table-wrap">
         <table class="compare-table">
           <thead>
             <tr>
@@ -433,7 +451,7 @@
   }
 
   function updateNav(page) {
-    document.querySelectorAll('.desktop-nav a').forEach((a) => {
+    document.querySelectorAll('.desktop-nav a, .mobile-nav-popover a[data-nav]').forEach((a) => {
       if (a.dataset.nav === page) a.setAttribute('aria-current', 'page');
       else a.removeAttribute('aria-current');
     });
@@ -443,6 +461,8 @@
 
   function renderRoute() {
     if (overviewObserver) { overviewObserver.disconnect(); overviewObserver = null; }
+    mobileNavPop?.hidePopover?.();
+    mobileNavPop?.classList.remove(':popover-open');
     const { page, slug } = parseRoute();
     updateNav(page);
     if (page !== 'models') compareTray.hidden = true;
@@ -1249,7 +1269,7 @@
       </header>
 
       <div class="toolbar">
-        <input type="search" id="skillSearchInput" placeholder="Search ${SKILLS.length} skills by name, trigger, sector, or capability..." value="${esc(state.skillSearch)}">
+        <input type="search" id="skillSearchInput" placeholder="Search ${SKILLS.length} skills by name or sector..." value="${esc(state.skillSearch)}">
         <div class="skills-toolbar-actions">
           <button type="button" class="btn btn-secondary btn-sm" id="copySkillsIndexBtn">Copy Index</button>
           <button type="button" class="btn btn-primary btn-sm" id="dlSkillsPackBtn">Download All (.md)</button>
@@ -1757,7 +1777,7 @@
               <option value="fast">Interactive / Low Latency</option>
             </select>
           </div>
-          <div class="form-group" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <div class="form-group router-num-row">
             <div><label for="rtInM">Input M Tokens / Mo</label><input type="number" id="rtInM" min="0" step="1" value="${state.router.inM}"></div>
             <div><label for="rtOutM">Output M Tokens / Mo</label><input type="number" id="rtOutM" min="0" step="1" value="${state.router.outM}"></div>
           </div>
