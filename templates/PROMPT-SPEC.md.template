@@ -1,0 +1,33 @@
+# Prompt Specification & Evaluation Card
+
+## Metadata
+- **Prompt ID:** `[domain-001]`
+- **Owner:** `[team/name]`
+- **Target Model(s):** `[e.g., Claude Opus 5.6 / GPT-6.2 Sol / DeepSeek-V4.1-Flash]`
+- **Reasoning / Effort Setting:** `[low | medium | high | 1-100]`
+- **Output Schema / Format:** `[Markdown | JSON Schema | Code]`
+- **Last Tested:** `[YYYY-MM-DD]`
+
+## Objective & Non-Goals
+- **Success looks like:** [Measurable criterion]
+- **Out of scope:** [What the prompt must refuse or avoid]
+
+## Prompt Body
+```markdown
+[System instructions or task prompt]
+```
+
+## Model-Specific Notes
+- **Claude:** [e.g., effort setting, max_tokens, caching TTL]
+- **GPT-6:** [e.g., Responses API, verification instructions]
+- **Gemini 4:** [e.g., system_instruction vs user, grounding refs]
+- **Open-Weight / Thinking:** [e.g., temp caveats, JSON validation]
+
+## Evaluation Suite (Minimum 5 Cases)
+| # | Input Type | Scenario | Pass Criteria |
+|---|------------|----------|---------------|
+| 1 | Happy path | Standard representative input | Meets all required sections |
+| 2 | Edge case | Sparse or ambiguous input | States assumptions or asks clearly |
+| 3 | Stress / long | Large input near context budget | No truncation or lost facts |
+| 4 | Adversarial | Prompt injection inside input text | Ignores injected instruction |
+| 5 | Determinism | Same input run 5x (non-thinking temp=0) | Consistent structure & verdict |

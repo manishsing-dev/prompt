@@ -1,0 +1,27 @@
+# AGENTS.md — Repository Rules for AI Coding Agents
+
+> Copy this file to the root of any project. Most modern agents (Codex CLI, Claude Code via CLAUDE.md import, Gemini CLI, Cursor, Antigravity) read session-level rules once at startup. Keep it concise — move task-specific playbooks into `skills/<name>/SKILL.md` so they load on demand.
+
+## Project Snapshot
+- **Purpose:** [One sentence describing what this repository builds]
+- **Tech Stack:** [Languages, frameworks, database, test runner]
+- **Key Commands:**
+  - Install: `[npm install / pnpm install / uv sync]`
+  - Test: `[npm test / pytest]`
+  - Lint / Typecheck: `[npm run lint && npm run typecheck]`
+  - Build: `[npm run build]`
+
+## Working Conventions
+- Read relevant files before editing; make the smallest targeted change that solves the root cause.
+- Match existing repository conventions, naming, and formatting.
+- Never commit secrets, API keys, `.env` files, or credentials.
+- Ask before destructive commands (force push, dropping tables, deleting user files).
+
+## Verification Bar
+- Run the narrowest relevant test or build check after changes.
+- Report honestly what passed, what failed, and what could not be run.
+- Do not fabricate outputs, metrics, or URLs.
+
+## Progressive Skills & Docs
+- Domain playbooks live in `skills/<skill-name>/SKILL.md` (load only when the task matches).
+- Architecture decisions live in `docs/adr/` (check before major refactors).
