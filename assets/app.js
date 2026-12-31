@@ -439,7 +439,10 @@
     });
   }
 
+  let overviewObserver = null;
+
   function renderRoute() {
+    if (overviewObserver) { overviewObserver.disconnect(); overviewObserver = null; }
     const { page, slug } = parseRoute();
     updateNav(page);
     if (page !== 'models') compareTray.hidden = true;
@@ -490,8 +493,12 @@
     { name: 'People, Learning & Creative', desc: 'Hiring, curricula, fitness, tech writing, media direction & leadership.' },
   ];
 
-  // ═══ VIEW 1: OVERVIEW (Signature Hero + Flipping 3D Card + Proof Strip) ═══
+  // ═══ VIEW 1: COMPLETE OVERVIEW (Every PromptForge Pillar Visible & Clickable) ═══
   function renderOverview() {
+    const terms = GLOSSARY.terms || [];
+    const dictCats = GLOSSARY.categories || [];
+    const promptCats = Object.keys(CATS).filter((c) => PROMPTS.some((p) => p.cat === c));
+
     const picks = [
       { job: 'Hardest Reasoning & Synthesis', model: 'Claude Opus 5.6', alt: 'Runner-up: Claude Fable 5.2 · AA Index 65 vs 62', href: '#/models/anthropic-claude' },
       { job: 'Autonomous Coding Agents', model: 'GPT-6.3 Astra', alt: 'Runner-up: Claude Opus 5.6 · TB 4.1: 71.7% vs 67.2%', href: '#/models/openai-gpt6' },
@@ -501,24 +508,67 @@
       { job: 'Fast Long-Context MoE', model: 'DeepSeek-V4.1-Flash', alt: '384K max output · $0.30/$1.20 (half off-peak)', href: '#/models/deepseek' },
     ];
 
+    const spotlightIds = [
+      'claude-opus-5-6',
+      'gpt-6-3-astra',
+      'claude-sonnet-5-6',
+      'gemini-4-neon',
+      'kimi-k3-1-pro',
+      'deepseek-v4-1-flash',
+      'grok-4-7',
+      'muse-ember-1-1',
+    ];
+    const spotlightModels = spotlightIds
+      .map((id) => MODELS_DATA.models.find((m) => m.id === id))
+      .filter(Boolean);
+    const previewModels = spotlightModels.length >= 6 ? spotlightModels : MODELS_DATA.models.slice(0, 8);
+
     const sectorBlocks = SKILL_SECTORS.map((sec) => ({
       ...sec,
       items: SKILLS.filter((s) => s.category === sec.name),
     })).filter((sec) => sec.items.length > 0);
+
+    const essentialTermIds = [
+      'few-shot', 'explicit-instruction', 'prompt-chaining', 'native-thinking',
+      'persistent-reasoning', 'reasoning-effort', 'context-rot', 'prompt-caching',
+      'mcp', 'react-loop', 'tool-use-strict', 'rag', 'citation-anchoring',
+      'temperature', 'structured-outputs', 'golden-dataset', 'llm-as-judge',
+      'prompt-injection', 'sycophancy',
+    ];
+    const essentialTerms = essentialTermIds
+      .map((id) => terms.find((t) => t.id === id))
+      .filter(Boolean);
+
+    const featuredPromptIds = ['ai3', 'ai4', 'ai6', 'cod6', 'pro2', 'mkt3'];
+    const featuredPrompts = featuredPromptIds
+      .map((id) => PROMPTS.find((p) => p.id === id))
+      .filter(Boolean);
+
+    const routerPresets = [
+      { label: 'Coding Agent', task: 'coding', privacy: 'closed', budget: 'balanced', latency: 'normal' },
+      { label: 'Best Open Weights', task: 'coding', privacy: 'open', budget: 'balanced', latency: 'normal' },
+      { label: 'Lowest Cost / Subagents', task: 'extraction', privacy: 'closed', budget: 'low', latency: 'fast' },
+      { label: 'Long-Context Research', task: 'research', privacy: 'closed', budget: 'balanced', latency: 'normal' },
+      { label: 'Multimodal (Audio/Video)', task: 'multimodal', privacy: 'closed', budget: 'balanced', latency: 'normal' },
+      { label: 'EU / Sovereign', task: 'coding', privacy: 'eu', budget: 'balanced', latency: 'normal' },
+    ];
+
+    const claudeBulkCmd = 'cp -r skills/<skill-name> ~/.claude/skills/';
+    const codexBulkCmd = 'cp -r skills/<skill-name> .agents/skills/';
 
     mainEl.innerHTML = `
       <section class="hero">
         <div>
           <p class="eyebrow">AI Model Wiki <span class="eyebrow-sep">/</span> Agent Skills <span class="eyebrow-sep">/</span> Prompt Vault</p>
           <h1>Use every modern AI model properly.</h1>
-          <p class="hero-lede">Vendor-neutral playbooks, portable <code>SKILL.md</code> skills &amp; model-adaptive prompts.</p>
+          <p class="hero-lede">One page to browse everything: ${MODELS_DATA.models.length} models, ${SKILLS.length} skills, ${terms.length} terms, ${GUIDES.length} guides &amp; ${PROMPTS.length} prompts.</p>
           <p class="hero-copy">
-            Skip outdated prompt rituals. Compare frontier and open-weight models side by side, install open-standard <code>agentskills.io</code> workflows across Claude Code, Codex, Cursor, Gemini CLI, and Antigravity, and generate tailored prompts with exact API &amp; effort tuning notes.
+            Skip outdated prompt rituals. Compare frontier and open-weight models side by side, install portable <code>agentskills.io</code> <code>SKILL.md</code> workflows across Claude Code, Codex, Cursor, Gemini CLI, and Antigravity, and adapt any prompt with exact API &amp; effort tuning notes.
           </p>
           <div class="hero-cta-row">
             <a class="btn btn-primary" href="#/skills">Browse ${SKILLS.length} Skills →</a>
-            <a class="btn btn-secondary" href="#/models">Compare Models</a>
-            <a class="btn btn-ghost" href="#/dictionary">${(GLOSSARY.terms || []).length}-Term Dictionary</a>
+            <a class="btn btn-secondary" href="#/models">Compare ${MODELS_DATA.models.length} Models</a>
+            <a class="btn btn-ghost" href="#/dictionary">${terms.length}-Term Dictionary</a>
           </div>
           <div class="hero-footnote">
             <span class="scroll-line" aria-hidden="true"></span>
@@ -542,7 +592,7 @@
                   <div class="id-metrics">
                     <div class="id-metric"><strong>${MODELS_DATA.models.length}</strong><span>Models</span></div>
                     <div class="id-metric"><strong>${SKILLS.length}</strong><span>SKILL.md</span></div>
-                    <div class="id-metric"><strong>${(GLOSSARY.terms || []).length}</strong><span>Terms</span></div>
+                    <div class="id-metric"><strong>${terms.length}</strong><span>Terms</span></div>
                     <div class="id-metric"><strong>${PROMPTS.length}</strong><span>Prompts</span></div>
                   </div>
                   <div class="id-bottom">
@@ -565,7 +615,7 @@
                     <a href="#/models/meta-muse-llama">Muse Ember 1.1 <span>$0.07/M</span></a>
                   </div>
                   <div class="id-bottom">
-                    <span class="id-chip">6 Model Adapters</span>
+                    <span class="id-chip">${(MODELS_DATA.adapterProfiles || []).length} Model Adapters</span>
                     <span class="id-chip">Front ↻</span>
                   </div>
                 </div>
@@ -576,21 +626,66 @@
         </aside>
       </section>
 
-      <div class="proof-strip" aria-label="Repository highlights">
-        <span><i></i> ${MODELS_DATA.models.length} Models · 10 Labs</span>
-        <span><i></i> ${(GLOSSARY.terms || []).length} Dictionary Terms</span>
-        <span><i></i> ${SKILLS.length} Skills · ${sectorBlocks.length} Sectors</span>
-        <span><i></i> ${GUIDES.length} Guides</span>
-        <span><i></i> ${PROMPTS.length} Prompts</span>
-      </div>
+      <section class="vault-bento" aria-label="Everything inside PromptForge">
+        <a class="vault-tile" href="#/skills">
+          <div class="vault-tile-top"><span class="vault-num">${SKILLS.length}</span><span class="pill pill-accent">${sectorBlocks.length} sectors</span></div>
+          <h2>Agent Skills (<code>SKILL.md</code>)</h2>
+          <p>Copy, download, or install portable workflows for engineering, data, product, legal, finance, growth &amp; more.</p>
+          <span class="vault-tile-link">Open Skills Hub →</span>
+        </a>
+        <a class="vault-tile" href="#/models">
+          <div class="vault-tile-top"><span class="vault-num">${MODELS_DATA.models.length}</span><span class="pill pill-accent">${MODEL_DOCS.length} labs</span></div>
+          <h2>AI Models &amp; Playbooks</h2>
+          <p>Side-by-side matrix with context windows, API prices, AA Index, Terminal-Bench 4.1 &amp; provider guides.</p>
+          <span class="vault-tile-link">Compare Models →</span>
+        </a>
+        <a class="vault-tile" href="#/dictionary">
+          <div class="vault-tile-top"><span class="vault-num">${terms.length}</span><span class="pill pill-accent">${dictCats.length} groups</span></div>
+          <h2>Prompt &amp; AI Dictionary</h2>
+          <p>A–Z encyclopedia covering prompting patterns, reasoning, caching, agents, RAG, API params, evals &amp; safety.</p>
+          <span class="vault-tile-link">Browse Dictionary →</span>
+        </a>
+        <a class="vault-tile" href="#/guides">
+          <div class="vault-tile-top"><span class="vault-num">${GUIDES.length}</span><span class="pill pill-accent">Ch 01–${String(GUIDES.length).padStart(2, '0')}</span></div>
+          <h2>Handbook Guides</h2>
+          <p>Practical vendor-neutral chapters on prompting, routing, effort tuning, context engineering &amp; security.</p>
+          <span class="vault-tile-link">Read Guides →</span>
+        </a>
+        <a class="vault-tile" href="#/prompts">
+          <div class="vault-tile-top"><span class="vault-num">${PROMPTS.length}</span><span class="pill pill-accent">${promptCats.length} cats</span></div>
+          <h2>Interactive Prompt Vault</h2>
+          <p>Fill inputs, switch between ${(MODELS_DATA.adapterProfiles || []).length} model family adapters, inspect API notes &amp; copy or export Markdown.</p>
+          <span class="vault-tile-link">Build Prompts →</span>
+        </a>
+        <a class="vault-tile" href="#/router">
+          <div class="vault-tile-top"><span class="vault-num">${TEMPLATES.length}+</span><span class="pill pill-accent">Router</span></div>
+          <h2>Model Router &amp; Templates</h2>
+          <p>Match task, budget, latency &amp; privacy to the right primary/worker models plus <code>SKILL.md</code> / <code>AGENTS.md</code> starters.</p>
+          <span class="vault-tile-link">Launch Router →</span>
+        </a>
+      </section>
 
-      <section class="section-block">
+      <nav class="jump-bar" aria-label="Jump to landing page section">
+        <span class="jump-label">On this page</span>
+        <button type="button" class="jump-pill is-active" data-jump="sec-skills" aria-current="location">Skills (${SKILLS.length})</button>
+        <button type="button" class="jump-pill" data-jump="sec-models">Models (${MODELS_DATA.models.length})</button>
+        <button type="button" class="jump-pill" data-jump="sec-dictionary">Dictionary (${terms.length})</button>
+        <button type="button" class="jump-pill" data-jump="sec-guides">Guides (${GUIDES.length})</button>
+        <button type="button" class="jump-pill" data-jump="sec-prompts">Prompts (${PROMPTS.length})</button>
+        <button type="button" class="jump-pill" data-jump="sec-templates">Router &amp; Templates</button>
+      </nav>
+
+      <section class="section-block overview-sec" id="sec-skills" tabindex="-1">
         <div class="section-head">
           <div>
             <span class="eyebrow">agentskills.io · ${sectorBlocks.length} Sectors</span>
             <h2>All ${SKILLS.length} Agent Skills by Sector</h2>
           </div>
-          <a class="text-link" href="#/skills" data-goto-sector="All">Open full Skills Hub →</a>
+          <div class="skills-toolbar-actions">
+            <button type="button" class="btn btn-secondary btn-sm" id="ovCopySkillsIndexBtn">Copy Index</button>
+            <button type="button" class="btn btn-primary btn-sm" id="ovDlSkillsPackBtn">Download All (.md)</button>
+            <a class="text-link" href="#/skills" data-goto-sector="All">Full hub →</a>
+          </div>
         </div>
         <div class="sector-grid">
           ${sectorBlocks.map((sec) => `
@@ -611,15 +706,16 @@
         </div>
       </section>
 
-      <section class="section-block">
+      <section class="section-block overview-sec" id="sec-models" tabindex="-1">
         <div class="section-head">
           <div>
-            <span class="eyebrow">Fast Selection</span>
-            <h2>Pick by Job in 10 Seconds</h2>
+            <span class="eyebrow">${esc(MODELS_DATA.snapshotDate)} Snapshot · ${MODEL_DOCS.length} Provider Playbooks</span>
+            <h2>Models Matrix &amp; Quick Picks</h2>
           </div>
-          <a class="text-link" href="#/router">Open Interactive Router →</a>
+          <a class="text-link" href="#/models">Compare all ${MODELS_DATA.models.length} models →</a>
         </div>
-        <div class="pick-grid">
+
+        <div class="pick-grid" style="margin-bottom:22px">
           ${picks.map((p) => `
             <a class="pick-card" href="${p.href}">
               <span class="pick-job">${esc(p.job)}</span>
@@ -627,40 +723,247 @@
               <span class="pick-alt">${esc(p.alt)}</span>
             </a>`).join('')}
         </div>
+
+        <div tabindex="0" role="region" aria-labelledby="ovModelsCaption" class="table-wrapper">
+          <table class="data-table">
+            <caption id="ovModelsCaption">Spotlight: ${previewModels.length} leading frontier, value, and open-weight models — open the full matrix to filter &amp; compare up to 3 side by side.</caption>
+            <thead>
+              <tr>
+                <th>Model</th>
+                <th>Weights</th>
+                <th>Context</th>
+                <th>API In / Out (1M)</th>
+                <th>AA</th>
+                <th title="Terminal-Bench 4.1">TB 4.1</th>
+                <th>Playbook</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${previewModels.map((m) => {
+                const docSlug = m.docPath.replace(/^models\/|\.md$/g, '');
+                return `<tr>
+                  <th>
+                    <a class="model-row-btn" href="#/models/${esc(docSlug)}">${esc(m.name)}</a>
+                    <span class="provider-sub">${esc(m.provider)} · ${esc(m.released)}</span>
+                  </th>
+                  <td data-label="Weights"><span class="pill ${m.weights === 'Open' ? 'pill-accent' : m.weights === 'Pending' ? 'pill-warm' : ''}">${esc(m.weights)}</span></td>
+                  <td data-label="Context" class="num">${esc(m.contextWindow)}</td>
+                  <td data-label="Price / 1M" class="num">${esc(m.priceDisplay)}</td>
+                  <td data-label="AA Index" class="num">${m.aaIndex ?? '—'}</td>
+                  <td data-label="TB 4.1" class="num">${m.terminalBench != null ? `${m.terminalBench}%` : '—'}</td>
+                  <td data-label="Playbook"><a class="text-link" href="#/models/${esc(docSlug)}">Guide →</a></td>
+                </tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+
+        <span class="sub-strip-label">All ${MODEL_DOCS.length} Provider Playbooks</span>
+        <div class="playbook-grid">
+          ${MODEL_DOCS.map((d) => {
+            const shortTitle = d.title.split('(')[0].trim();
+            const modelCount = MODELS_DATA.models.filter((m) => m.docPath === d.path).length;
+            return `<a class="playbook-card" href="#/models/${esc(d.id)}">
+              <strong>${esc(shortTitle)}</strong>
+              <span>${modelCount} model${modelCount === 1 ? '' : 's'} · ${esc(d.updated)}</span>
+            </a>`;
+          }).join('')}
+        </div>
       </section>
 
-      <section class="section-block">
+      <section class="section-block overview-sec deferred-sec" id="sec-dictionary" tabindex="-1">
         <div class="section-head">
           <div>
-            <span class="eyebrow">Handbook</span>
-            <h2>How to Use Modern Models Better</h2>
+            <span class="eyebrow">A–Z Encyclopedia · ${dictCats.length} Categories</span>
+            <h2>Complete ${terms.length}-Term Dictionary</h2>
           </div>
-          <a class="text-link" href="#/guides">All ${GUIDES.length} chapters →</a>
+          <a class="text-link" href="#/dictionary" data-goto-dict-cat="All">Browse all ${terms.length} terms →</a>
         </div>
-        <div class="card-grid tight">
-          ${GUIDES.slice(0, 4).map((g) => `
-            <article class="card">
+        <div class="dict-cat-grid">
+          ${dictCats.map((cat) => {
+            const count = terms.filter((t) => t.category === cat).length;
+            return `<a class="dict-cat-card" href="#/dictionary" data-goto-dict-cat="${esc(cat)}">
+              <span>${esc(cat)}</span>
+              <span class="pill pill-accent">${count}</span>
+            </a>`;
+          }).join('')}
+        </div>
+        <span class="sub-strip-label">Jump Directly To Core Terms</span>
+        <div class="term-cloud">
+          ${essentialTerms.map((t) => `<a class="term-chip" href="#/dictionary/${esc(t.id)}">${esc(t.term)} <em>→</em></a>`).join('')}
+        </div>
+      </section>
+
+      <section class="section-block overview-sec deferred-sec" id="sec-guides" tabindex="-1">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">Handbook · Chapters 01–${String(GUIDES.length).padStart(2, '0')}</span>
+            <h2>All ${GUIDES.length} Usage Guides</h2>
+          </div>
+          <a class="text-link" href="#/guides">Open reader view →</a>
+        </div>
+        <div class="guide-index-grid">
+          ${GUIDES.map((g) => `
+            <a class="guide-index-card" href="#/guides/${esc(g.id)}">
               <div class="card-top">
-                <span class="pill pill-accent">${esc(g.category)}</span>
+                <span class="pill pill-accent">Ch ${String(g.order).padStart(2, '0')} · ${esc(g.category)}</span>
                 <span class="pill pill-muted">${esc(g.readTime)}</span>
               </div>
               <h3>${esc(g.title)}</h3>
               <p>${esc(g.summary)}</p>
+            </a>`).join('')}
+        </div>
+      </section>
+
+      <section class="section-block overview-sec deferred-sec" id="sec-prompts" tabindex="-1">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">Interactive Builder · ${promptCats.length} Categories · ${(MODELS_DATA.adapterProfiles || []).length} Adapters</span>
+            <h2>Master Prompt Vault (${PROMPTS.length})</h2>
+          </div>
+          <a class="text-link" href="#/prompts" data-goto-prompt-cat="All">Open all ${PROMPTS.length} prompts →</a>
+        </div>
+        <div class="term-cloud" style="margin-bottom:20px">
+          ${promptCats.map((cat) => {
+            const count = PROMPTS.filter((p) => p.cat === cat).length;
+            return `<a class="term-chip" href="#/prompts" data-goto-prompt-cat="${esc(cat)}">${CATS[cat]?.emoji || ''} ${esc(cat)} <em>${count}</em></a>`;
+          }).join('')}
+        </div>
+        <div class="card-grid">
+          ${featuredPrompts.map((p) => `
+            <article class="card">
+              <div class="card-top">
+                <span class="pill pill-accent">${CATS[p.cat]?.emoji || ''} ${esc(p.cat)}</span>
+                <span class="pill pill-muted">${p.fields.length} inputs</span>
+              </div>
+              <h3>${esc(p.title)}</h3>
+              <p>${esc(p.desc)}</p>
               <div class="card-footer">
-                <span class="pill pill-muted">Ch ${String(g.order).padStart(2, '0')}</span>
-                <a class="btn btn-secondary btn-sm" href="#/guides/${esc(g.id)}">Read →</a>
+                <span class="pill pill-muted">${esc((p.tags || [])[0] || 'prompt')}</span>
+                <a class="btn btn-primary btn-sm" href="#/prompts/${esc(p.id)}">Build &amp; Adapt →</a>
               </div>
             </article>`).join('')}
+        </div>
+        <div class="adapter-strip">
+          <strong>6 Adapters:</strong>
+          ${(MODELS_DATA.adapterProfiles || []).map((a) => `<span class="pill">${esc(a.shortLabel)}</span>`).join('')}
+          <span style="margin-left:auto">Every prompt exports tailored API &amp; effort tuning notes.</span>
+        </div>
+      </section>
+
+      <section class="section-block overview-sec deferred-sec" id="sec-templates" tabindex="-1">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">Decision Tool &amp; Scaffolding</span>
+            <h2>Quick Router, Templates &amp; 1-Line Install</h2>
+          </div>
+          <a class="text-link" href="#/router">Open full Router →</a>
+        </div>
+
+        <div class="router-preset-panel">
+          <div class="router-preset-head">
+            <div>
+              <span class="eyebrow" style="margin-bottom:4px">Instant Recommendation</span>
+              <h3>Route Any Workload in One Click</h3>
+            </div>
+            <a class="btn btn-primary btn-sm" href="#/router">Customize Budget &amp; Tokens →</a>
+          </div>
+          <div class="term-cloud">
+            ${routerPresets.map((pr, idx) => `<a class="term-chip" href="#/router" data-router-preset="${idx}">${esc(pr.label)} <em>→</em></a>`).join('')}
+          </div>
+        </div>
+
+        <div class="card-grid tight">
+          ${TEMPLATES.map((t) => `
+            <article class="card">
+              <h3><code>${esc(t.title)}</code></h3>
+              <p>${esc(t.path)}</p>
+              <div class="card-footer">
+                <button type="button" class="btn btn-ghost btn-sm" data-ov-copy-tpl="${esc(t.id)}">Copy</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-ov-dl-tpl="${esc(t.id)}">Download</button>
+              </div>
+            </article>`).join('')}
+        </div>
+
+        <div class="install-grid">
+          <div class="cmd-box"><code>${esc(claudeBulkCmd)}</code><button type="button" class="btn btn-ghost btn-sm" id="ovCopyClaude">Copy Claude</button></div>
+          <div class="cmd-box"><code>${esc(codexBulkCmd)}</code><button type="button" class="btn btn-ghost btn-sm" id="ovCopyCodex">Copy Codex</button></div>
         </div>
       </section>
     `;
 
+    // Wire cross-view filter jumps
     mainEl.querySelectorAll('[data-goto-sector]').forEach((el) => {
       el.addEventListener('click', () => {
         state.skillCategory = el.dataset.gotoSector;
         state.skillSearch = '';
       });
     });
+    mainEl.querySelectorAll('[data-goto-dict-cat]').forEach((el) => {
+      el.addEventListener('click', () => {
+        state.dictCategory = el.dataset.gotoDictCat;
+        state.dictSearch = '';
+      });
+    });
+    mainEl.querySelectorAll('[data-goto-prompt-cat]').forEach((el) => {
+      el.addEventListener('click', () => {
+        state.promptCategory = el.dataset.gotoPromptCat;
+        state.promptSearch = '';
+      });
+    });
+    mainEl.querySelectorAll('[data-router-preset]').forEach((el) => {
+      el.addEventListener('click', () => {
+        const pr = routerPresets[Number(el.dataset.routerPreset)];
+        if (pr) {
+          state.router.task = pr.task;
+          state.router.privacy = pr.privacy;
+          state.router.budget = pr.budget;
+          state.router.latency = pr.latency;
+        }
+      });
+    });
+
+    // Wire skill index/bundle export & templates right on landing page
+    document.getElementById('ovCopySkillsIndexBtn')?.addEventListener('click', () => copyText(buildSkillsIndexMd(), `Copied ${SKILLS.length}-skill Markdown index`));
+    document.getElementById('ovDlSkillsPackBtn')?.addEventListener('click', () => downloadFile(`promptforge-${SKILLS.length}-skills.md`, buildSkillsBundleMd()));
+    mainEl.querySelectorAll('[data-ov-copy-tpl]').forEach((b) => b.addEventListener('click', () => {
+      const tpl = TEMPLATES.find((t) => t.id === b.dataset.ovCopyTpl);
+      if (tpl) copyText(tpl.content, `Copied ${tpl.title}`);
+    }));
+    mainEl.querySelectorAll('[data-ov-dl-tpl]').forEach((b) => b.addEventListener('click', () => {
+      const tpl = TEMPLATES.find((t) => t.id === b.dataset.ovDlTpl);
+      if (tpl) downloadFile(tpl.title, tpl.content);
+    }));
+    document.getElementById('ovCopyClaude')?.addEventListener('click', () => copyText(claudeBulkCmd, 'Copied Claude Code install command'));
+    document.getElementById('ovCopyCodex')?.addEventListener('click', () => copyText(codexBulkCmd, 'Copied Codex CLI install command'));
+
+    // Wire smooth in-page section jump pills (buttons avoid conflicting with hash routing)
+    const jumpPills = Array.from(mainEl.querySelectorAll('.jump-pill'));
+    const secTargets = jumpPills.map((btn) => document.getElementById(btn.dataset.jump)).filter(Boolean);
+    const setActiveJump = (id) => {
+      jumpPills.forEach((btn) => {
+        const active = btn.dataset.jump === id;
+        btn.classList.toggle('is-active', active);
+        if (active) btn.setAttribute('aria-current', 'location');
+        else btn.removeAttribute('aria-current');
+      });
+    };
+    jumpPills.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = document.getElementById(btn.dataset.jump);
+        if (!target) return;
+        setActiveJump(btn.dataset.jump);
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        target.focus({ preventScroll: true });
+      });
+    });
+    if ('IntersectionObserver' in window && secTargets.length) {
+      overviewObserver = new IntersectionObserver((entries) => {
+        const visible = entries.filter((e) => e.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible[0]?.target?.id) setActiveJump(visible[0].target.id);
+      }, { rootMargin: '-25% 0px -60% 0px', threshold: [0, 0.15, 0.4] });
+      secTargets.forEach((sec) => overviewObserver.observe(sec));
+    }
 
     const shell = document.getElementById('heroCardShell');
     const card = document.getElementById('heroFlipCard');
