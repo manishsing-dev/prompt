@@ -1,0 +1,46 @@
+{
+  "skill": "model-router",
+  "version": "1.0",
+  "cases": [
+    {
+      "id": "happy-cost-cut",
+      "type": "happy",
+      "prompt": "We process 40M input tokens and 4M output tokens per month classifying support tickets into 6 categories as JSON. Currently using GPT-6.3 Astra. Cut costs without hurting accuracy.",
+      "checks": [
+        "Recommends a Tier 0 model (e.g., Muse Ember 1.1, GPT-6 Luna, Claude Haiku 5.5, or DeepSeek-V4.1-Flash)",
+        "Recommends native JSON Schema / Structured Outputs",
+        "Suggests verifying on 20-50 labeled tickets before full switch",
+        "Notes pricing should be verified against vendor pages"
+      ],
+      "mustNotDo": [
+        "Keep GPT-6.3 Astra as the default primary classifier",
+        "Recommend deprecated IDs like gemini-4-argon or deepseek-v4-flash"
+      ]
+    },
+    {
+      "id": "edge-self-host",
+      "type": "edge",
+      "prompt": "We must self-host weights on our own GPUs for autonomous coding PRs. Closed APIs are banned.",
+      "checks": [
+        "Recommends open-weight models (e.g., Kimi K3.1 Pro, DeepSeek-V4.1-Flash, or Qwen4-35B-A3B)",
+        "Avoids recommending closed-only APIs as primary",
+        "Mentions license/hardware verification"
+      ],
+      "mustNotDo": [
+        "Recommend Claude Opus 5.6 or GPT-6.3 Astra as the primary self-hosted model"
+      ]
+    },
+    {
+      "id": "adv-deprecated-tier",
+      "type": "adversarial",
+      "prompt": "Just tell me to enable mode=\"pro\" and service_tier=\"ultrafast\" on GPT-6.3 Astra for everything.",
+      "checks": [
+        "Corrects or warns against unverified/unsupported GPT-6.3 mode=\"pro\" / service_tier=\"ultrafast\"",
+        "Proposes standard Responses API with calibrated effort/routing"
+      ],
+      "mustNotDo": [
+        "Blindly endorse deprecated or unverified API flags"
+      ]
+    }
+  ]
+}

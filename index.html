@@ -2,9 +2,19 @@
 <html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>PromptForge — AI Model Wiki, Agent Skills &amp; Prompt Vault</title>
-  <meta name="description" content="A practical AI model wiki, agentskills.io SKILL.md library, interactive model router, side-by-side model comparator, and model-adaptive prompt vault covering Claude 5.6, GPT-6.3 Astra, Gemini 4, Grok 4.7, DeepSeek-V4.1, Kimi K3.1 Pro, Qwen4, Mistral, and Muse.">
+  <meta name="description" content="A practical AI model wiki, 36 agentskills.io SKILL.md skills, 85-term prompting dictionary, 11 guides, interactive model router, comparator, and 50 model-adaptive prompts.">
+  <meta name="theme-color" content="#f4f3ee" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#111315" media="(prefers-color-scheme: dark)">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="PromptForge — AI Model Wiki, Agent Skills &amp; Prompt Vault">
+  <meta property="og:description" content="25 AI models, 10 lab playbooks, 36 SKILL.md workflows, 85 dictionary terms, 11 guides &amp; 50 model-adaptive prompts in a zero-build static web app.">
+  <meta property="og:url" content="https://manishsing-dev.github.io/prompt/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="PromptForge — AI Model Wiki, Agent Skills &amp; Prompt Vault">
+  <meta name="twitter:description" content="Vendor-neutral AI model playbooks, portable SKILL.md packages, 85-term dictionary &amp; model-adaptive prompt vault.">
+  <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f7a6d'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='monospace' font-weight='700' font-size='14' fill='%23ffffff'%3EPF%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -12,6 +22,7 @@
   <link rel="stylesheet" href="./assets/styles.css">
 </head>
 <body>
+  <div id="topSentinel" class="scroll-sentinel" aria-hidden="true"></div>
   <a class="skip-link" href="#mainContent">Skip to content</a>
 
   <header class="topbar" role="banner">
@@ -192,6 +203,9 @@
       <span><kbd>Esc</kbd> close</span>
     </div>
   </dialog>
+
+  <!-- Scroll-Aware Back to Top -->
+  <button type="button" id="backToTopBtn" class="back-to-top" aria-label="Back to top" title="Back to top">↑</button>
 
   <!-- Toast Live Region -->
   <div class="toast-region" id="toast" role="status" aria-live="polite"></div>

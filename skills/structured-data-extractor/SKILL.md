@@ -38,3 +38,7 @@ Rules:
 ## Model Tuning Notes
 - **DeepSeek-V4.1-Flash:** Disable thinking mode when you want `temperature=0` determinism to apply; keep thinking enabled only for messy multi-step normalization.
 - **Claude Haiku 5.5 / GPT-6 Luna / Muse Ember 1.1:** Ideal low-cost engines; include 1–2 concrete few-shot input/output examples for tricky edge cases.
+
+## Companion Files
+- Standalone JSON checker (`node scripts/check-extracted-json.mjs data.json --required ...`): [`scripts/check-extracted-json.mjs`](./scripts/check-extracted-json.mjs)
+- Runnable test fixtures: [`evals/evals.json`](./evals/evals.json)

@@ -46,3 +46,7 @@ One-sentence risk summary + score (X/10) calibrated to production readiness.
 - Cite exact line numbers or quoted code for every finding.
 - Prefer minimal targeted fixes over speculative rewrites of unrelated code.
 - Flag assumptions whenever tests, runtime config, or external API schemas weren't visible.
+
+## Companion Files
+- Severity calibration rubric: [`references/severity-rubric.md`](./references/severity-rubric.md)
+- Runnable test fixtures: [`evals/evals.json`](./evals/evals.json)

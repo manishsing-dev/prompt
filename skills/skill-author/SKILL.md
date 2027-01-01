@@ -33,3 +33,7 @@ Turn repeated prompts and team procedures into clean, portable, spec-compliant `
 
 ## Output Format
 Provide the exact folder path, complete `SKILL.md` ready to save, any optional `references/` / `scripts/` files recommended, and 2 positive + 2 negative trigger test prompts to verify activation accuracy.
+
+## Companion Files
+- Standalone validator (`node scripts/validate-skill.mjs <skill-dir>`): [`scripts/validate-skill.mjs`](./scripts/validate-skill.mjs)
+- Runnable test fixtures: [`evals/evals.json`](./evals/evals.json)

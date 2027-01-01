@@ -56,3 +56,7 @@ Select the right model tier and effort dial for a task instead of defaulting eve
 ## Guardrails
 - Always note that prices and leaderboards move rapidly — recommend verifying vendor pricing pages before locking budgets.
 - Never recommend an unverified or deprecated model ID (e.g., avoid `gemini-4-argon`, `deepseek-v4-flash`, or GPT-6.3 `mode: "pro"` / `service_tier: "ultrafast"`).
+
+## Companion Files
+- Quick task→tier lookup & deprecated ID list: [`references/decision-matrix.md`](./references/decision-matrix.md)
+- Runnable test fixtures (happy / edge / adversarial): [`evals/evals.json`](./evals/evals.json)

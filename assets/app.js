@@ -379,10 +379,20 @@
     });
   }
 
+  function formatSnapshotAge(dateStr) {
+    const dt = Date.parse(`${dateStr}T00:00:00Z`);
+    if (!Number.isFinite(dt)) return dateStr || 'Snapshot';
+    const days = Math.max(0, Math.floor((Date.now() - dt) / 86400000));
+    if (days === 0) return `${dateStr} · today`;
+    if (days === 1) return `${dateStr} · 1 day ago`;
+    return `${dateStr} · ${days} days ago`;
+  }
+
   // ═══ COMPARE TRAY HELPERS ═══
   function updateCompareTray() {
     const n = state.compareIds.length;
     compareTray.hidden = n === 0;
+    document.body.classList.toggle('has-compare-tray', n > 0);
     document.getElementById('compareTrayText').textContent = `${n} selected (max 3)`;
     document.getElementById('openCompareBtn').disabled = n < 2;
   }
@@ -465,8 +475,10 @@
     mobileNavPop?.classList.remove(':popover-open');
     const { page, slug } = parseRoute();
     updateNav(page);
-    if (page !== 'models') compareTray.hidden = true;
-    else updateCompareTray();
+    if (page !== 'models') {
+      compareTray.hidden = true;
+      document.body.classList.remove('has-compare-tray');
+    } else updateCompareTray();
     if (searchDialog.open) searchDialog.close();
     if (compareDialog.open) compareDialog.close();
     if (promptDialog.open && !(page === 'prompts' && slug)) promptDialog.close();
@@ -729,13 +741,13 @@
       <section class="section-block overview-sec" id="sec-models" tabindex="-1">
         <div class="section-head">
           <div>
-            <span class="eyebrow">${esc(MODELS_DATA.snapshotDate)} Snapshot · ${MODEL_DOCS.length} Provider Playbooks</span>
+            <span class="eyebrow">${esc(formatSnapshotAge(MODELS_DATA.snapshotDate))} · ${MODEL_DOCS.length} Provider Playbooks</span>
             <h2>Models Matrix &amp; Quick Picks</h2>
           </div>
           <a class="text-link" href="#/models">Compare all ${MODELS_DATA.models.length} models →</a>
         </div>
 
-        <div class="pick-grid" style="margin-bottom:22px">
+        <div class="pick-grid" style="margin-bottom:14px">
           ${picks.map((p) => `
             <a class="pick-card" href="${p.href}">
               <span class="pick-job">${esc(p.job)}</span>
@@ -744,51 +756,60 @@
             </a>`).join('')}
         </div>
 
-        <div tabindex="0" role="region" aria-labelledby="ovModelsCaption" class="table-wrapper">
-          <table class="data-table">
-            <caption id="ovModelsCaption">Spotlight: ${previewModels.length} leading frontier, value, and open-weight models — open the full matrix to filter &amp; compare up to 3 side by side.</caption>
-            <thead>
-              <tr>
-                <th>Model</th>
-                <th>Weights</th>
-                <th>Context</th>
-                <th>API In / Out (1M)</th>
-                <th>AA</th>
-                <th title="Terminal-Bench 4.1">TB 4.1</th>
-                <th>Playbook</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${previewModels.map((m) => {
-                const docSlug = m.docPath.replace(/^models\/|\.md$/g, '');
-                return `<tr>
-                  <th>
-                    <a class="model-row-btn" href="#/models/${esc(docSlug)}">${esc(m.name)}</a>
-                    <span class="provider-sub">${esc(m.provider)} · ${esc(m.released)}</span>
-                  </th>
-                  <td data-label="Weights"><span class="pill ${m.weights === 'Open' ? 'pill-accent' : m.weights === 'Pending' ? 'pill-warm' : ''}">${esc(m.weights)}</span></td>
-                  <td data-label="Context" class="num">${esc(m.contextWindow)}</td>
-                  <td data-label="Price / 1M" class="num">${esc(m.priceDisplay)}</td>
-                  <td data-label="AA Index" class="num">${m.aaIndex ?? '—'}</td>
-                  <td data-label="TB 4.1" class="num">${m.terminalBench != null ? `${m.terminalBench}%` : '—'}</td>
-                  <td data-label="Playbook"><a class="text-link" href="#/models/${esc(docSlug)}">Guide →</a></td>
-                </tr>`;
-              }).join('')}
-            </tbody>
-          </table>
-        </div>
+        <details class="sec-disclosure" ${window.innerWidth > 680 ? 'open' : ''}>
+          <summary><span>Spotlight Comparison Table</span><span class="sec-disclosure-summary-meta">${previewModels.length} models</span></summary>
+          <div class="sec-disclosure-body">
+            <div tabindex="0" role="region" aria-labelledby="ovModelsCaption" class="table-wrapper">
+              <table class="data-table">
+                <caption id="ovModelsCaption">Spotlight: ${previewModels.length} leading frontier, value, and open-weight models — open the full matrix to filter &amp; compare up to 3 side by side.</caption>
+                <thead>
+                  <tr>
+                    <th>Model</th>
+                    <th>Weights</th>
+                    <th>Context</th>
+                    <th>API In / Out (1M)</th>
+                    <th>AA</th>
+                    <th title="Terminal-Bench 4.1">TB 4.1</th>
+                    <th>Playbook</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${previewModels.map((m) => {
+                    const docSlug = m.docPath.replace(/^models\/|\.md$/g, '');
+                    return `<tr>
+                      <th>
+                        <a class="model-row-btn" href="#/models/${esc(docSlug)}">${esc(m.name)}</a>
+                        <span class="provider-sub">${esc(m.provider)} · ${esc(m.released)}</span>
+                      </th>
+                      <td data-label="Weights"><span class="pill ${m.weights === 'Open' ? 'pill-accent' : m.weights === 'Pending' ? 'pill-warm' : ''}">${esc(m.weights)}</span></td>
+                      <td data-label="Context" class="num">${esc(m.contextWindow)}</td>
+                      <td data-label="Price / 1M" class="num">${esc(m.priceDisplay)}</td>
+                      <td data-label="AA Index" class="num">${m.aaIndex ?? '—'}</td>
+                      <td data-label="TB 4.1" class="num">${m.terminalBench != null ? `${m.terminalBench}%` : '—'}</td>
+                      <td data-label="Playbook"><a class="text-link" href="#/models/${esc(docSlug)}">Guide →</a></td>
+                    </tr>`;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </details>
 
-        <span class="sub-strip-label">All ${MODEL_DOCS.length} Provider Playbooks</span>
-        <div class="playbook-grid">
-          ${MODEL_DOCS.map((d) => {
-            const shortTitle = d.title.split('(')[0].trim();
-            const modelCount = MODELS_DATA.models.filter((m) => m.docPath === d.path).length;
-            return `<a class="playbook-card" href="#/models/${esc(d.id)}">
-              <strong>${esc(shortTitle)}</strong>
-              <span>${modelCount} model${modelCount === 1 ? '' : 's'} · ${esc(d.updated)}</span>
-            </a>`;
-          }).join('')}
-        </div>
+        <details class="sec-disclosure" ${window.innerWidth > 680 ? 'open' : ''}>
+          <summary><span>All Provider Playbooks</span><span class="sec-disclosure-summary-meta">${MODEL_DOCS.length} labs</span></summary>
+          <div class="sec-disclosure-body">
+            <div class="playbook-grid">
+              ${MODEL_DOCS.map((d) => {
+                const shortTitle = d.title.split('(')[0].trim();
+                const modelCount = MODELS_DATA.models.filter((m) => m.docPath === d.path).length;
+                return `<a class="playbook-card" href="#/models/${esc(d.id)}">
+                  <strong>${esc(shortTitle)}</strong>
+                  <span>${modelCount} model${modelCount === 1 ? '' : 's'} · ${esc(d.updated)}</span>
+                </a>`;
+              }).join('')}
+            </div>
+          </div>
+        </details>
       </section>
 
       <section class="section-block overview-sec deferred-sec" id="sec-dictionary" tabindex="-1">
@@ -822,17 +843,22 @@
           </div>
           <a class="text-link" href="#/guides">Open reader view →</a>
         </div>
-        <div class="guide-index-grid">
-          ${GUIDES.map((g) => `
-            <a class="guide-index-card" href="#/guides/${esc(g.id)}">
-              <div class="card-top">
-                <span class="pill pill-accent">Ch ${String(g.order).padStart(2, '0')} · ${esc(g.category)}</span>
-                <span class="pill pill-muted">${esc(g.readTime)}</span>
-              </div>
-              <h3>${esc(g.title)}</h3>
-              <p>${esc(g.summary)}</p>
-            </a>`).join('')}
-        </div>
+        <details class="sec-disclosure" ${window.innerWidth > 680 ? 'open' : ''}>
+          <summary><span>Browse Chapters 01–${String(GUIDES.length).padStart(2, '0')}</span><span class="sec-disclosure-summary-meta">${GUIDES.length} guides</span></summary>
+          <div class="sec-disclosure-body">
+            <div class="guide-index-grid">
+              ${GUIDES.map((g) => `
+                <a class="guide-index-card" href="#/guides/${esc(g.id)}">
+                  <div class="card-top">
+                    <span class="pill pill-accent">Ch ${String(g.order).padStart(2, '0')} · ${esc(g.category)}</span>
+                    <span class="pill pill-muted">${esc(g.readTime)}</span>
+                  </div>
+                  <h3>${esc(g.title)}</h3>
+                  <p>${esc(g.summary)}</p>
+                </a>`).join('')}
+            </div>
+          </div>
+        </details>
       </section>
 
       <section class="section-block overview-sec deferred-sec" id="sec-prompts" tabindex="-1">
@@ -843,27 +869,32 @@
           </div>
           <a class="text-link" href="#/prompts" data-goto-prompt-cat="All">Open all ${PROMPTS.length} prompts →</a>
         </div>
-        <div class="term-cloud" style="margin-bottom:20px">
+        <div class="term-cloud" style="margin-bottom:14px">
           ${promptCats.map((cat) => {
             const count = PROMPTS.filter((p) => p.cat === cat).length;
             return `<a class="term-chip" href="#/prompts" data-goto-prompt-cat="${esc(cat)}">${CATS[cat]?.emoji || ''} ${esc(cat)} <em>${count}</em></a>`;
           }).join('')}
         </div>
-        <div class="card-grid">
-          ${featuredPrompts.map((p) => `
-            <article class="card">
-              <div class="card-top">
-                <span class="pill pill-accent">${CATS[p.cat]?.emoji || ''} ${esc(p.cat)}</span>
-                <span class="pill pill-muted">${p.fields.length} inputs</span>
-              </div>
-              <h3>${esc(p.title)}</h3>
-              <p>${esc(p.desc)}</p>
-              <div class="card-footer">
-                <span class="pill pill-muted">${esc((p.tags || [])[0] || 'prompt')}</span>
-                <a class="btn btn-primary btn-sm" href="#/prompts/${esc(p.id)}">Build &amp; Adapt →</a>
-              </div>
-            </article>`).join('')}
-        </div>
+        <details class="sec-disclosure" ${window.innerWidth > 680 ? 'open' : ''}>
+          <summary><span>Featured Quick-Launch Prompts</span><span class="sec-disclosure-summary-meta">${featuredPrompts.length} picks</span></summary>
+          <div class="sec-disclosure-body">
+            <div class="card-grid">
+              ${featuredPrompts.map((p) => `
+                <article class="card">
+                  <div class="card-top">
+                    <span class="pill pill-accent">${CATS[p.cat]?.emoji || ''} ${esc(p.cat)}</span>
+                    <span class="pill pill-muted">${p.fields.length} inputs</span>
+                  </div>
+                  <h3>${esc(p.title)}</h3>
+                  <p>${esc(p.desc)}</p>
+                  <div class="card-footer">
+                    <span class="pill pill-muted">${esc((p.tags || [])[0] || 'prompt')}</span>
+                    <a class="btn btn-primary btn-sm" href="#/prompts/${esc(p.id)}">Build &amp; Adapt →</a>
+                  </div>
+                </article>`).join('')}
+            </div>
+          </div>
+        </details>
         <div class="adapter-strip">
           <strong>6 Adapters:</strong>
           ${(MODELS_DATA.adapterProfiles || []).map((a) => `<span class="pill">${esc(a.shortLabel)}</span>`).join('')}
@@ -968,12 +999,13 @@
         else btn.removeAttribute('aria-current');
       });
     };
+    const reduceMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     jumpPills.forEach((btn) => {
       btn.addEventListener('click', () => {
         const target = document.getElementById(btn.dataset.jump);
         if (!target) return;
         setActiveJump(btn.dataset.jump);
-        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        target.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'start' });
         target.focus({ preventScroll: true });
       });
     });
@@ -1002,7 +1034,7 @@
   function renderModelsView() {
     mainEl.innerHTML = `
       <header class="page-header">
-        <span class="eyebrow">Model Wiki <span class="eyebrow-sep">/</span> ${esc(MODELS_DATA.snapshotDate)} Snapshot</span>
+        <span class="eyebrow">Model Wiki <span class="eyebrow-sep">/</span> ${esc(formatSnapshotAge(MODELS_DATA.snapshotDate))}</span>
         <h1>Latest AI Models &amp; Comparison Matrix</h1>
         <p class="page-lead">${esc(MODELS_DATA.note)} Check 2–3 models to compare them side by side.</p>
       </header>
@@ -1340,6 +1372,14 @@
           <div class="card-grid">
             ${items.map((s) => {
               const fav = isFav('skills', s.id);
+              const extras = s.extraFiles || [];
+              const pkgLabel = extras.length
+                ? [
+                    s.evalCount ? `${s.evalCount} evals` : '',
+                    extras.some((x) => x.kind === 'script') ? 'script' : '',
+                    extras.some((x) => x.kind === 'reference') ? 'ref' : '',
+                  ].filter(Boolean).join(' · ')
+                : '';
               return `<article class="card">
                 <div class="card-top">
                   <span class="pill pill-accent">${esc(s.category)}</span>
@@ -1350,7 +1390,10 @@
                 </div>
                 <h3>${esc(s.title)}</h3>
                 <p>${esc(s.description)}</p>
-                <div class="pill-row"><span class="pill">Best: ${esc(s.bestModels.split(',')[0].trim())}</span></div>
+                <div class="pill-row">
+                  <span class="pill">Best: ${esc(s.bestModels.split(',')[0].trim())}</span>
+                  ${pkgLabel ? `<span class="pill pkg-pill">+ ${esc(pkgLabel)}</span>` : ''}
+                </div>
                 <div class="card-footer">
                   <code>${esc(s.name)}</code>
                   <div class="pill-row">
@@ -1401,8 +1444,63 @@
       return;
     }
 
-    const claudeCmd = `mkdir -p ~/.claude/skills/${sk.name} && cp skills/${sk.name}/SKILL.md ~/.claude/skills/${sk.name}/`;
-    const codexCmd = `mkdir -p .agents/skills/${sk.name} && cp skills/${sk.name}/SKILL.md .agents/skills/${sk.name}/`;
+    const extras = sk.extraFiles || [];
+    const hasExtras = extras.length > 0;
+    const claudeCmd = hasExtras
+      ? `mkdir -p ~/.claude/skills && cp -r skills/${sk.name} ~/.claude/skills/`
+      : `mkdir -p ~/.claude/skills/${sk.name} && cp skills/${sk.name}/SKILL.md ~/.claude/skills/${sk.name}/`;
+    const codexCmd = hasExtras
+      ? `mkdir -p .agents/skills && cp -r skills/${sk.name} .agents/skills/`
+      : `mkdir -p .agents/skills/${sk.name} && cp skills/${sk.name}/SKILL.md .agents/skills/${sk.name}/`;
+
+    const renderCompanionCard = (ef, idx) => {
+      let bodyHtml = '';
+      if (ef.kind === 'eval') {
+        let evalObj = null;
+        try { evalObj = JSON.parse(ef.content); } catch { evalObj = null; }
+        if (evalObj && Array.isArray(evalObj.cases)) {
+          bodyHtml = `<div class="eval-grid">
+            ${evalObj.cases.map((c, cIdx) => `
+              <article class="eval-case-card">
+                <div class="eval-case-head">
+                  <div class="pill-row">
+                    <span class="pill ${c.type === 'adversarial' ? 'pill-warm' : 'pill-accent'}">${esc(c.type || 'case')}</span>
+                    <code>${esc(c.id)}</code>
+                  </div>
+                  <button type="button" class="btn btn-ghost btn-sm" data-copy-eval="${idx}:${cIdx}">Copy Prompt</button>
+                </div>
+                <pre class="eval-prompt">${esc(c.prompt)}</pre>
+                <div>
+                  <strong style="font-size:12px">Must Pass Checks</strong>
+                  <ul class="eval-list">${(c.checks || []).map((ck) => `<li>${esc(ck)}</li>`).join('')}</ul>
+                </div>
+                ${(c.mustNotDo || []).length ? `<div class="eval-dont"><strong style="font-size:12px">Must NOT Do</strong><ul class="eval-list">${c.mustNotDo.map((d) => `<li>${esc(d)}</li>`).join('')}</ul></div>` : ''}
+              </article>`).join('')}
+          </div>`;
+        } else {
+          bodyHtml = `<pre class="prompt-output has-content" style="max-height:none">${esc(ef.content)}</pre>`;
+        }
+      } else if (ef.name.endsWith('.md')) {
+        bodyHtml = `<div class="md-body">${renderMarkdown(ef.content, ef.path)}</div>`;
+      } else {
+        bodyHtml = `<pre class="prompt-output has-content" style="max-height:none">${esc(ef.content)}</pre>`;
+      }
+
+      return `<section class="companion-card">
+        <div class="companion-head">
+          <div class="pill-row">
+            <span class="pill ${ef.kind === 'eval' ? 'pill-warm' : 'pill-accent'}">${esc(ef.kind)}</span>
+            <code>${esc(ef.relPath)}</code>
+            <span class="pill pill-muted">${ef.lines} lines</span>
+          </div>
+          <div class="pill-row">
+            <button type="button" class="btn btn-ghost btn-sm" data-copy-extra="${idx}">Copy</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-dl-extra="${idx}">Download</button>
+          </div>
+        </div>
+        <div class="companion-body">${bodyHtml}</div>
+      </section>`;
+    };
 
     mainEl.innerHTML = `
       <div class="wiki-layout">
@@ -1420,6 +1518,7 @@
               <span class="pill pill-accent">${esc(sk.category)}</span>
               <span class="pill">agentskills.io</span>
               <span class="pill pill-muted">${sk.lines} lines</span>
+              ${hasExtras ? `<span class="pill pkg-pill">${extras.length} companion file${extras.length === 1 ? '' : 's'}</span>` : ''}
             </div>
             <div class="pill-row">
               <button type="button" class="fav-btn" id="detailFavSkillBtn" aria-pressed="${isFav('skills', sk.id)}" aria-label="Bookmark skill">${isFav('skills', sk.id) ? '★' : '☆'}</button>
@@ -1440,6 +1539,7 @@
             <div focusgroup="tablist nomemory" class="tablist" id="skillViewTabs" aria-label="Skill content view">
               <button type="button" role="tab" id="sk-tab-rendered" aria-selected="true" focusgroupstart>Rendered Playbook</button>
               <button type="button" role="tab" id="sk-tab-raw" aria-selected="false">Raw SKILL.md</button>
+              ${hasExtras ? `<button type="button" role="tab" id="sk-tab-pkg" aria-selected="false">Package &amp; Evals (${extras.length})</button>` : ''}
             </div>
           </div>
 
@@ -1449,6 +1549,9 @@
           <div role="tabpanel" aria-labelledby="sk-tab-raw" hidden="until-found">
             <pre class="prompt-output has-content" style="max-height:none">${esc(sk.rawMarkdown)}</pre>
           </div>
+          ${hasExtras ? `<div role="tabpanel" aria-labelledby="sk-tab-pkg" hidden="until-found">
+            <div class="companion-list">${extras.map((ef, idx) => renderCompanionCard(ef, idx)).join('')}</div>
+          </div>` : ''}
         </article>
       </div>
     `;
@@ -1465,6 +1568,30 @@
     document.getElementById('dlSkillBtn').addEventListener('click', () => downloadFile(`${sk.name}-SKILL.md`, sk.rawMarkdown));
     document.getElementById('copyClaudeCmd').addEventListener('click', () => copyText(claudeCmd, 'Copied Claude Code install command'));
     document.getElementById('copyCodexCmd').addEventListener('click', () => copyText(codexCmd, 'Copied Codex CLI install command'));
+    mainEl.querySelectorAll('[data-copy-extra]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const ef = extras[Number(btn.dataset.copyExtra)];
+        if (ef) copyText(ef.content, `Copied ${ef.relPath}`);
+      });
+    });
+    mainEl.querySelectorAll('[data-dl-extra]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const ef = extras[Number(btn.dataset.dlExtra)];
+        if (ef) downloadFile(`${sk.name}-${ef.name}`, ef.content);
+      });
+    });
+    mainEl.querySelectorAll('[data-copy-eval]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const [eIdx, cIdx] = btn.dataset.copyEval.split(':').map(Number);
+        const ef = extras[eIdx];
+        if (!ef) return;
+        try {
+          const parsed = JSON.parse(ef.content);
+          const ev = parsed.cases?.[cIdx];
+          if (ev) copyText(ev.prompt, `Copied eval prompt: ${ev.id}`);
+        } catch { /* ignore */ }
+      });
+    });
   }
 
   // ═══ VIEW 4B: COMPLETE AI & PROMPTING DICTIONARY ═══
@@ -2132,6 +2259,23 @@
       e.preventDefault();
       openSearch();
     }
+  });
+
+  // ═══ SCROLL-AWARE BACK TO TOP ═══
+  const backToTopBtn = document.getElementById('backToTopBtn');
+  const topSentinel = document.getElementById('topSentinel');
+  if (backToTopBtn && topSentinel && 'IntersectionObserver' in window) {
+    const topObserver = new IntersectionObserver((entries) => {
+      const scrolledPast = !entries[0].isIntersecting;
+      document.body.classList.toggle('is-scrolled', scrolledPast);
+      if (!scrolledPast && document.activeElement === backToTopBtn) mainEl.focus({ preventScroll: true });
+    }, { threshold: 0 });
+    topObserver.observe(topSentinel);
+  }
+  backToTopBtn?.addEventListener('click', () => {
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+    mainEl.focus({ preventScroll: true });
   });
 
   renderRoute();

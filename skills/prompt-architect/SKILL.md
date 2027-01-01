@@ -64,3 +64,7 @@ Turn a rough task or underperforming legacy prompt into a crisp, minimal, high-c
 - Overly theatrical personas ("10x genius billionaire…").
 - Contradictory instructions ("be ultra-concise AND cover every exhaustive nuance").
 - Prompts that forbid saying "I don't know" (causes fabrication).
+
+## Companion Files
+- Model-family porting cheat sheet: [`references/adapter-deltas.md`](./references/adapter-deltas.md)
+- Runnable test fixtures: [`evals/evals.json`](./evals/evals.json)

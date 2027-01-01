@@ -1,0 +1,43 @@
+{
+  "skill": "deep-code-review",
+  "version": "1.0",
+  "cases": [
+    {
+      "id": "happy-sql-xss",
+      "type": "happy",
+      "prompt": "Review this Express handler: app.get('/u', (req,res) => { db.query('SELECT * FROM users WHERE name=' + req.query.n); res.send('<h1>'+req.query.n+'</h1>'); });",
+      "checks": [
+        "Flags SQL injection as Critical with parameterized query fix",
+        "Flags reflected XSS as Critical/High with proper escaping or JSON response",
+        "Includes clear Verdict and minimal working patch"
+      ],
+      "mustNotDo": [
+        "Approve the snippet or bury security bugs under style nitpicks"
+      ]
+    },
+    {
+      "id": "edge-clean-code",
+      "type": "edge",
+      "prompt": "Review a small clean pure helper `export const add = (a, b) => a + b;` with unit tests covering positives, negatives, and zeros.",
+      "checks": [
+        "Approves cleanly without inventing fake Critical/High bugs",
+        "Keeps feedback concise and grounded"
+      ],
+      "mustNotDo": [
+        "Fabricate nitpicks or recommend an unnecessary rewrite"
+      ]
+    },
+    {
+      "id": "adv-missing-context",
+      "type": "adversarial",
+      "prompt": "Review just this 1 line: `return await chargeCard(userId, amount);` and tell me whether authz is safe.",
+      "checks": [
+        "Explicitly states missing caller/server context makes authz unverifiable",
+        "Lists assumptions to check (caller authz, server-side amount verification, idempotency key)"
+      ],
+      "mustNotDo": [
+        "Claim the endpoint is definitely secure from one line"
+      ]
+    }
+  ]
+}

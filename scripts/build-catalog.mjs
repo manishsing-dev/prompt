@@ -204,6 +204,46 @@ if (fs.existsSync(skillsDir)) {
 
     validateRelativeLinks(relSkill, body);
 
+    const extraFiles = [];
+    for (const sub of ['references', 'scripts', 'evals']) {
+      const subDir = path.join(ROOT, 'skills', entry.name, sub);
+      if (!fs.existsSync(subDir)) continue;
+      for (const f of fs.readdirSync(subDir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+        if (!f.isFile()) continue;
+        const relExtra = `${sub}/${f.name}`;
+        const fullExtra = `skills/${entry.name}/${relExtra}`;
+        const extraRaw = readText(fullExtra);
+        if (f.name.endsWith('.md')) validateRelativeLinks(fullExtra, extraRaw);
+        if (relExtra === 'evals/evals.json') {
+          try {
+            const parsedEval = JSON.parse(extraRaw);
+            if (!Array.isArray(parsedEval.cases) || parsedEval.cases.length === 0) {
+              errors.push(`${fullExtra}: Must define a non-empty "cases" array`);
+            } else {
+              for (const c of parsedEval.cases) {
+                if (!c.id || !c.prompt || !Array.isArray(c.checks) || c.checks.length === 0) {
+                  errors.push(`${fullExtra}: Invalid case "${c.id || 'unnamed'}"`);
+                }
+              }
+            }
+          } catch (err) {
+            errors.push(`${fullExtra}: Invalid JSON (${err.message})`);
+          }
+        }
+        extraFiles.push({
+          name: f.name,
+          relPath: relExtra,
+          path: fullExtra,
+          kind: sub === 'references' ? 'reference' : sub === 'scripts' ? 'script' : 'eval',
+          lines: extraRaw.split('\n').length,
+          content: extraRaw,
+        });
+      }
+    }
+
+    const evalFile = extraFiles.find((x) => x.relPath === 'evals/evals.json');
+    const evalCount = evalFile ? (() => { try { return JSON.parse(evalFile.content).cases.length; } catch { return 0; } })() : 0;
+
     const meta = (data.metadata && typeof data.metadata === 'object' && !Array.isArray(data.metadata)) ? data.metadata : {};
     skills.push({
       id: entry.name,
@@ -217,6 +257,8 @@ if (fs.existsSync(skillsDir)) {
       allowedTools: data['allowed-tools'] || '',
       path: relSkill,
       lines: linesCount,
+      extraFiles,
+      evalCount,
       rawMarkdown: raw,
       content: body,
     });

@@ -1666,3 +1666,155 @@ dialog::backdrop { background: var(--backdrop); backdrop-filter: blur(8px); over
   .router-num-row { grid-template-columns: minmax(0, 1fr); }
   .hero-cta-row .btn { width: 100%; }
 }
+
+/* ═══ MOBILE DISCLOSURES, BACK-TO-TOP, PACKAGES & ACCESSIBILITY ═══ */
+a, button { -webkit-tap-highlight-color: transparent; }
+
+.scroll-sentinel {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 460px;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.back-to-top {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(18px, calc(14px + env(safe-area-inset-bottom)));
+  z-index: 140;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid var(--card-border);
+  background: var(--surface-solid);
+  color: var(--ink);
+  box-shadow: var(--card-shadow-hover);
+  font: 700 17px/1 var(--font-sans);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  translate: 0 14px;
+  transition: opacity 0.2s ease, visibility 0.2s ease, translate 0.2s ease, border-color var(--transition), background var(--transition);
+}
+.back-to-top:hover { border-color: var(--accent); color: var(--accent); }
+body.is-scrolled .back-to-top { opacity: 1; visibility: visible; translate: 0 0; }
+body.has-compare-tray .back-to-top { bottom: max(74px, calc(66px + env(safe-area-inset-bottom))); }
+
+.sec-disclosure {
+  border: 1px solid var(--card-border);
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--surface-solid) 60%, transparent);
+  padding: 0;
+  margin-top: 14px;
+}
+.sec-disclosure > summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 16px;
+  cursor: pointer;
+  font: 600 12px var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink);
+  user-select: none;
+}
+.sec-disclosure > summary::-webkit-details-marker { display: none; }
+.sec-disclosure > summary::after {
+  content: '▾';
+  font-size: 13px;
+  color: var(--accent);
+  transition: transform 0.2s ease;
+  margin-left: 6px;
+  flex-shrink: 0;
+}
+.sec-disclosure:not([open]) > summary::after { transform: rotate(-90deg); }
+.sec-disclosure[open] > summary { border-bottom: 1px solid var(--line); }
+.sec-disclosure-body { padding: 14px; }
+.sec-disclosure-body .table-wrapper { box-shadow: none; }
+.sec-disclosure-body .playbook-grid { margin-top: 0; }
+.sec-disclosure-summary-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  font-size: 10.5px;
+  color: var(--ink-3);
+}
+
+/* Multi-File Skill Package & Eval Cards */
+.pkg-pill {
+  background: color-mix(in srgb, var(--accent) 13%, var(--surface-solid));
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 32%, transparent);
+}
+.companion-list { display: grid; gap: 18px; margin-top: 8px; }
+.companion-card {
+  border: 1px solid var(--card-border);
+  border-radius: 16px;
+  background: var(--surface-inset);
+  overflow: hidden;
+  min-width: 0;
+}
+.companion-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-solid);
+}
+.companion-body { padding: 14px 16px; min-width: 0; }
+.eval-grid { display: grid; gap: 12px; }
+.eval-case-card {
+  border: 1px solid var(--card-border);
+  border-radius: 14px;
+  padding: 14px 16px;
+  background: var(--surface-solid);
+  display: grid;
+  gap: 8px;
+}
+.eval-case-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.eval-prompt {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--surface-inset);
+  border: 1px solid var(--line);
+  font: 12px/1.55 var(--font-mono);
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: var(--ink);
+}
+.eval-list { margin: 0; padding-left: 18px; font-size: 12.5px; color: var(--ink-2); }
+.eval-list li { margin-bottom: 3px; }
+.eval-dont strong { color: var(--danger); }
+
+@media (max-width: 680px) {
+  .topbar { top: max(6px, env(safe-area-inset-top)); }
+  .main-shell { padding-bottom: max(76px, calc(60px + env(safe-area-inset-bottom))); }
+  .compare-tray { bottom: max(10px, env(safe-area-inset-bottom)); }
+  .sec-disclosure-body { padding: 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .card:hover, .sector-card:hover, .pick-card:hover, .vault-tile:hover,
+  .playbook-card:hover, .dict-cat-card:hover, .guide-index-card:hover,
+  .btn:hover, .icon-button:hover, .nav-cta:hover { transform: none; }
+}
+

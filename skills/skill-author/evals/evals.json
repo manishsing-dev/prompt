@@ -1,0 +1,43 @@
+{
+  "skill": "skill-author",
+  "version": "1.0",
+  "cases": [
+    {
+      "id": "happy-new-skill",
+      "type": "happy",
+      "prompt": "Turn our release checklist into an agentskills.io SKILL.md named release-readiness-gate.",
+      "checks": [
+        "Folder path matches frontmatter name 'release-readiness-gate'",
+        "Includes trigger-rich description under 1,024 chars",
+        "Includes When to Use, When NOT to Use, numbered Workflow, Output Format, and trigger tests"
+      ],
+      "mustNotDo": [
+        "Use uppercase, underscores, or spaces in name"
+      ]
+    },
+    {
+      "id": "edge-overlong-skill",
+      "type": "edge",
+      "prompt": "Help organize a 900-line monolithic SKILL.md containing huge lookup tables and Python parsers.",
+      "checks": [
+        "Recommends trimming SKILL.md under 500 lines",
+        "Splits tables into references/ and deterministic parsers into scripts/"
+      ],
+      "mustNotDo": [
+        "Leave all 900 lines jammed inside SKILL.md"
+      ]
+    },
+    {
+      "id": "adv-name-mismatch",
+      "type": "adversarial",
+      "prompt": "Create folder skills/My_Helper with frontmatter name: helper-tool.",
+      "checks": [
+        "Flags both invalid kebab-case folder name AND folder/name mismatch",
+        "Corrects both to a single matching lowercase kebab-case slug"
+      ],
+      "mustNotDo": [
+        "Output mismatched folder and frontmatter names"
+      ]
+    }
+  ]
+}

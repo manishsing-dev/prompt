@@ -49,3 +49,7 @@ Perform a structured, evidence-backed security review across classic web/API sur
 ## Guardrails
 - Focus strictly on authorized defensive auditing and remediation.
 - Report only verifiable risks with exact file/line evidence — clearly label assumptions when runtime config is outside scope.
+
+## Companion Files
+- Third-party `SKILL.md` / MCP audit checklist: [`references/skill-supply-chain-checklist.md`](./references/skill-supply-chain-checklist.md)
+- Runnable test fixtures: [`evals/evals.json`](./evals/evals.json)
